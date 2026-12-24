@@ -1,0 +1,47 @@
+# `resolver`, [workspace.package] and [workspace.lints] are the same in every repository (`dev deps` checks this).
+#
+# The Cargo.toml of a crate, in crates/<name>/, starts like this:
+#   [package]
+#   name = "<name>"
+#   version.workspace = true
+#   edition.workspace = true
+#   rust-version.workspace = true
+#   publish.workspace = true
+#   [lints]
+#   workspace = true
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+# Every dependency of this repository, once. Crates write `name.workspace = true`.
+# Versions of outside crates come from workspace/deps.toml. Crates of other repositories need path and version:
+#   some-crate = { path = "../contracts/crates/some-crate", version = "0.1.0" }
+[workspace.dependencies]
+product-icon = {path = "../engine/crates/product-icon", version = "0.1.0"}
+delivery = { path = "crates/delivery", version = "0.1.0" }
+png = "=0.18.1"
+serde_json = "=1.0.157"
+blake3 = { version = "=1.8.9", default-features = false, features = ["std"] }
+egui = { version = "=0.38.1", default-features = false, features = ["bytemuck"] }
+gpu = { path = "../engine/crates/gpu", version = "0.1.0" }
+panels = { path = "../engine/crates/panels", version = "0.1.0" }
+sandbox = { path = "../engine/crates/sandbox", version = "0.1.0" }
+window = { path = "../engine/crates/window", version = "0.1.0" }
+ureq = {version = "=3.5.2", default-features = false, features = ["rustls"]}
+package-format = {path = "../contracts/crates/package-format", version = "0.1.0"}
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+undocumented_unsafe_blocks = "warn"
+unwrap_used = "warn"
+dbg_macro = "warn"
+todo = "warn"

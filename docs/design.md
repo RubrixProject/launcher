@@ -1,0 +1,27 @@
+# How Launcher works
+
+The console and desktop front ends both use `delivery`. Only the latter links window, GPU and panel support. Window input and fallback fonts come from the engine's tool layer, shared with Studio. The egui frame in `screens.rs` is used by both the desktop shell and the offscreen tour. Transfers, manifest checks and startup of rooms run outside the UI thread. Minimising drops the screen, GPU, texture handles and painter. There is no tray process.
+
+## Installation
+
+The canonical record is specified in `contracts/docs/packages.md`. A slot is a signer-scoped game ID and a release number. Each live slot is one signed manifest in objects. Deterministic paths never use display text. A library writer takes an OS file lock. It streams to a .part with a bounded buffer, verifies the full digest including any resumed prefix and renames a complete object. On a bad prefix it discards the part and asks for a retry. The first object is always the portable module. It can compile under supervision while the rest arrives. The last is fixed-size RGB, so no foreign image decoder runs on downloaded data in Launcher.
+
+A pending manifest is tested by starting the game for one headless tick under supervision. Renaming that manifest publishes the complete installation. Losing power before that leaves the previous versions visible. A new process discards stale staging files. Partial and unreferenced objects count against a 512 MiB default budget, independently of live objects. Clear cache also removes machine code and preparation markers. Engine's code caches have separate 512 MiB limits per runtime and role. During an install, space for one package may be needed beyond the budget. A full disk fails the operation. There is no advance reservation.
+
+Equal releases with different manifests conflict. A new release has a new slot and reuses unchanged objects. A shared lease prevents removing a running version. Removing one version drops its list and reclaims unreferenced objects. Other slots and application data stay. The current games have no durable save API. AppContainer profiles, driver caches and installed runtime copies can outlive an uninstall.
+
+## Hosting
+
+A trusted session process owns the Phase 4 QUIC endpoint, with supervised headless rooms. A separate bounded file service can return only the named manifest and the exact objects it lists. The room process has no socket. Discovery returns a candidate link to the responding address. An offer pins the certificate, ports, seat and room counts and the manifest digest. A copied invitation supplies the offer digest out of band. The host player connects to the same authority, with no simulation privileges. The relay checks the actual module, reconstructed level, seed and argument. Closing the controlling launcher closes the server's control pipe.
+
+A network visit may read the small offer and manifest again even on a hit. It fetches no cached game bodies. Static folders support ordinary web hosting, a file per digest. A packed website can serve ranges. Without ranges a resumed packed request has to discard a prefix. A direct static server must return correct lengths. No redirects, proxies, decompression or cookies. HTTP is for numeric loopback tests only. Discovery never initiates a download. Invites and file traffic have integrity checks but no confidentiality. QUIC gameplay is encrypted. There is no access list, traversal of routers or anonymous internet matchmaking.
+
+## Review
+
+Human review is required before integration. Read `contracts/crates/package-format`, the Studio signing operation, this repository's `source.rs`, `network.rs`, `store.rs`, `runtime.rs`, argument handling and optional association script, and the engine's installed level and preparation paths. A valid signature binds bytes to a key. The creator name is a claim. There is no certification, revocation or key rotation in v0. Game inputs are hostile. Only fixed executable names in the trusted runtime tree are started. The player, compiler, preparation process and room use the existing Windows restrictions. The launcher and trusted runtime directory require the usual local user and file system trust. They do not defend against an attacker who can write executables or caches as that user.
+
+Direct links show the source before contact. Opening a local file does not run it. After consent, installation tests gameplay in a restricted process. Full asset decoding and graphics initialization still happen at play time. The channel to UI has finite capacity. Stop checks occur between chunks and during preparation. A blocking read can delay cancellation until its timeout. Download concurrency is one per library. A server admits at most twelve concurrent provisioning connections. Large or malicious local libraries and hostile endpoints still warrant independent testing in Phase 9.
+
+## Verification
+
+Run `dev bundle` and use the resulting runtimes with the release example `tour PACKAGE RUNTIMES FRESH-DIRECTORY 1920 1080`. It drives two local profiles and uses offscreen graphics, loopback and silent away clients. Run `python launcher/tests/distribution.py BUNDLE PACKAGE WEB-FOLDER UPDATE CONFLICT FRESH-DIRECTORY`. Supply the same game in the first two formats, then the same creator's next release and a version conflict. The test checks a real pair of remote characters and a second join without development tools in the process search path.

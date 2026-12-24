@@ -1,0 +1,16 @@
+[package]
+name = "delivery"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "AGPL-3.0-only"
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+package-format.workspace = true
+ureq.workspace = true
+serde_json.workspace = true
+blake3.workspace = true

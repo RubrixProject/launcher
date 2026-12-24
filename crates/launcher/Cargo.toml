@@ -1,0 +1,27 @@
+[package]
+name = "launcher"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license = "AGPL-3.0-only AND OFL-1.1"
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+package-format.workspace = true
+delivery.workspace = true
+egui.workspace = true
+gpu.workspace = true
+window.workspace = true
+panels.workspace = true
+serde_json.workspace = true
+sandbox.workspace = true
+png.workspace = true
+[[bin]]
+name = "rubrix-launcher"
+path = "src/main.rs"
+
+[build-dependencies]
+product-icon.workspace = true
